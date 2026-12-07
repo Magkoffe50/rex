@@ -87,29 +87,29 @@ rex.action{
 rex.bind("ctrl+e", "scroll_lines", { count = 1, key = "ctrl+e" })
 rex.bind("ctrl+y", "scroll_lines", { count = -1, key = "ctrl+y" })
 
+-- Resize the focused pane's divider by 2% (repeats while held; pane.resize
+-- is a repeating action). ctrl+cmd+= evens out all splits in the tab.
+rex.bind("ctrl+cmd+left", "pane.resize", { direction = "left", amount = 2 })
+rex.bind("ctrl+cmd+right", "pane.resize", { direction = "right", amount = 2 })
+rex.bind("ctrl+cmd+up", "pane.resize", { direction = "up", amount = 2 })
+rex.bind("ctrl+cmd+down", "pane.resize", { direction = "down", amount = 2 })
+rex.bind("ctrl+cmd+=", "pane.balance")
+
+-- Vim-style pane focus. cmd+k replaces Rex's default session switcher, which
+-- moves to shift+cmd+k; cmd+h replaces macOS "Hide Rex".
+rex.bind("cmd+h", "pane.focus.left")
+rex.bind("cmd+j", "pane.focus.down")
+rex.bind("cmd+k", "pane.focus.up")
+rex.bind("cmd+l", "pane.focus.right")
+rex.bind("shift+cmd+k", "session.switch")
+
 -- Optional bindings: uncomment what you want, then reload.
 --
--- Vim-style pane focus with a ctrl+a prefix (note: a ctrl+a sequence hides
--- the shell's own ctrl+a, beginning-of-line):
--- rex.bind("ctrl+a>h", "pane.focus.left")
--- rex.bind("ctrl+a>j", "pane.focus.down")
--- rex.bind("ctrl+a>k", "pane.focus.up")
--- rex.bind("ctrl+a>l", "pane.focus.right")
---
--- Splits, zoom, balance:
+-- Splits and zoom with a ctrl+a prefix (a ctrl+a sequence hides the shell's
+-- own ctrl+a, beginning-of-line):
 -- rex.bind("ctrl+a>v", "pane.split.right")
 -- rex.bind("ctrl+a>s", "pane.split.down")
 -- rex.bind("ctrl+a>z", "pane.zoom")
--- rex.bind("ctrl+a>=", "pane.balance")
---
--- Resize mode: ctrl+a>r enters it, h/j/k/l resize, escape leaves.
--- rex.mode("resize", { exclusive = true })
--- rex.bind("ctrl+a>r", "client.mode.enter", { name = "resize" })
--- rex.bind("resize/h", "pane.resize", { direction = "left" })
--- rex.bind("resize/j", "pane.resize", { direction = "down" })
--- rex.bind("resize/k", "pane.resize", { direction = "up" })
--- rex.bind("resize/l", "pane.resize", { direction = "right" })
--- rex.bind("resize/escape", "client.mode.exit")
 --
 -- Toggle light/dark appearance:
 -- rex.bind("ctrl+cmd+t", "client.appearance.switch_mode", { mode = "toggle" })
