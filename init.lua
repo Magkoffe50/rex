@@ -95,13 +95,16 @@ rex.bind("ctrl+cmd+up", "pane.resize", { direction = "up", amount = 2 })
 rex.bind("ctrl+cmd+down", "pane.resize", { direction = "down", amount = 2 })
 rex.bind("ctrl+cmd+=", "pane.balance")
 
--- Vim-style pane focus. cmd+k replaces Rex's default session switcher, which
--- moves to shift+cmd+k; cmd+h replaces macOS "Hide Rex".
-rex.bind("cmd+h", "pane.focus.left")
-rex.bind("cmd+j", "pane.focus.down")
-rex.bind("cmd+k", "pane.focus.up")
-rex.bind("cmd+l", "pane.focus.right")
-rex.bind("shift+cmd+k", "session.switch")
+-- Vim-style pane focus on shift+cmd+h/j/k/l.
+rex.bind("shift+cmd+h", "pane.focus.left")
+rex.bind("shift+cmd+j", "pane.focus.down")
+rex.bind("shift+cmd+k", "pane.focus.up")
+rex.bind("shift+cmd+l", "pane.focus.right")
+
+-- cmd+k clears the screen and scrollback (Rex's default there is the session
+-- switcher, which moves to ctrl+cmd+k).
+rex.bind("cmd+k", "com.superlogical.terminal.clear")
+rex.bind("ctrl+cmd+k", "session.switch")
 
 -- Optional bindings: uncomment what you want, then reload.
 --

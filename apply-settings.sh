@@ -13,6 +13,8 @@ SETTINGS=(
   "client.setting.terminal.cursor.style block"
   "client.setting.terminal.keyboard.option automatic"
   "client.setting.terminal.selection.copy_on_select true"
+  "client.setting.developer.mode.enabled true" # required by the next line
+  "client.setting.developer.experimental.new_quick_switcher true" # Go to Anything (cmd+p)
 )
 
 die() {
