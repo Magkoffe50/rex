@@ -1,0 +1,89 @@
+-- Rex config (Lua 5.1), loaded by the Rex server.
+--
+-- This file can configure: key bindings (rex.bind/rex.unbind), key modes
+-- (rex.mode), custom actions (rex.action), remote hosts (rex.host) and
+-- resume rules (rex.set("resume.*", ...)).
+--
+-- It can NOT configure appearance (font, theme, cursor, colors, padding,
+-- option-as-alt, copy-on-select, ...). Those are app settings: see
+-- ./apply-settings.sh. Window transparency/blur are GUI-only.
+--
+-- Rex does not watch this file. Validate and apply with:
+--   rex config check && rex config reload
+
+local TERMINAL = "com.superlogical.terminal"
+
+-- Turn a reported pwd ("file://host/path%20x" from OSC 7, or a plain path)
+-- into a plain filesystem path.
+local function pwd_to_path(pwd)
+  local path = pwd:match("^file://[^/]*(/.*)$")
+  if not path then
+    return pwd
+  end
+  return (path:gsub("%%(%x%x)", function(hex)
+    return string.char(tonumber(hex, 16))
+  end))
+end
+
+-- Directory of a pane: the shell-reported pwd (OSC 7), else the cwd of its
+-- foreground process (shells without OSC 7, or a pane running an agent/editor).
+local function pane_dir(block_id)
+  local pwd = rex.block.call(TERMINAL, "pwd", { block_id = block_id })
+  if pwd and pwd.pwd then
+    return pwd_to_path(pwd.pwd)
+  end
+  local proc = rex.block.call(TERMINAL, "process", { block_id = block_id })
+  return proc and proc.foreground and proc.foreground.cwd
+end
+
+-- Open lazygit in a new "Diff" tab, in the current pane's directory.
+rex.action{
+  name = "git_diff",
+  title = "Git Diff Tab",
+  description = "Open lazygit in a new tab in the current pane's directory",
+  run = function(ctx)
+    local options = { command = { "lazygit" } }
+    if ctx.block_id then
+      options.cwd = pane_dir(ctx.block_id)
+    end
+    local _, err = rex.session.new_window{
+      window_label = "Diff",
+      layout = rex.layout.block{
+        flavor = "com.superlogical.terminal.shell",
+        options = options,
+      },
+    }
+    if err then
+      error("git_diff: " .. tostring(err))
+    end
+  end,
+}
+
+rex.bind("ctrl+cmd+g", "git_diff")
+
+-- Optional bindings: uncomment what you want, then reload.
+--
+-- Vim-style pane focus with a ctrl+a prefix (note: a ctrl+a sequence hides
+-- the shell's own ctrl+a, beginning-of-line):
+-- rex.bind("ctrl+a>h", "pane.focus.left")
+-- rex.bind("ctrl+a>j", "pane.focus.down")
+-- rex.bind("ctrl+a>k", "pane.focus.up")
+-- rex.bind("ctrl+a>l", "pane.focus.right")
+--
+-- Splits, zoom, balance:
+-- rex.bind("ctrl+a>v", "pane.split.right")
+-- rex.bind("ctrl+a>s", "pane.split.down")
+-- rex.bind("ctrl+a>z", "pane.zoom")
+-- rex.bind("ctrl+a>=", "pane.balance")
+--
+-- Resize mode: ctrl+a>r enters it, h/j/k/l resize, escape leaves.
+-- rex.mode("resize", { exclusive = true })
+-- rex.bind("ctrl+a>r", "client.mode.enter", { name = "resize" })
+-- rex.bind("resize/h", "pane.resize", { direction = "left" })
+-- rex.bind("resize/j", "pane.resize", { direction = "down" })
+-- rex.bind("resize/k", "pane.resize", { direction = "up" })
+-- rex.bind("resize/l", "pane.resize", { direction = "right" })
+-- rex.bind("resize/escape", "client.mode.exit")
+--
+-- Toggle light/dark appearance:
+-- rex.bind("ctrl+cmd+t", "client.appearance.switch_mode", { mode = "toggle" })
