@@ -61,6 +61,32 @@ rex.action{
 
 rex.bind("ctrl+cmd+g", "git_diff")
 
+-- Vim-like ctrl+e/ctrl+y: scroll the pane one line down/up, repeating while
+-- held. Applies to every program on the primary screen (shell, omp, claude,
+-- REPLs), where it replaces their own ctrl+e (end-of-line) and ctrl+y (yank).
+-- Full-screen apps on the alternate screen (nvim, less, lazygit) get the key
+-- forwarded via pane.send_key.
+rex.action{
+  name = "scroll_lines",
+  title = "Scroll Lines",
+  repeats = true, -- keep scrolling while the key is held
+  description = "Scroll the focused pane by count lines (negative scrolls back); full-screen apps get key instead",
+  args = { count = "integer", key = "string" },
+  run = function(ctx, args)
+    if ctx.block_id then
+      local modes = rex.block.call(TERMINAL, "modes", { block_id = ctx.block_id })
+      if modes and modes.screen == "alternate" then
+        rex.client.queue("pane.send_key", { key = args.key })
+        return
+      end
+    end
+    rex.client.queue("client.scroll.lines", { count = args.count })
+  end,
+}
+
+rex.bind("ctrl+e", "scroll_lines", { count = 1, key = "ctrl+e" })
+rex.bind("ctrl+y", "scroll_lines", { count = -1, key = "ctrl+y" })
+
 -- Optional bindings: uncomment what you want, then reload.
 --
 -- Vim-style pane focus with a ctrl+a prefix (note: a ctrl+a sequence hides

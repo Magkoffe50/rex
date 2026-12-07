@@ -4,7 +4,7 @@ Config for the [Rex](https://www.superlogical.com/rex/) terminal (macOS).
 
 | File | What it is |
 | --- | --- |
-| `init.lua` | Loaded by the Rex server: key bindings, modes, custom actions (`git_diff`: lazygit in a new tab, `ctrl+cmd+g`), hosts, resume rules. Extra bindings are listed commented out. |
+| `init.lua` | Loaded by the Rex server: key bindings, modes, custom actions (`git_diff`: lazygit in a new tab, `ctrl+cmd+g`; `scroll_lines`: vim-like `ctrl+e`/`ctrl+y` line scroll, repeats while held, in every primary-screen program incl. shell and omp; full-screen apps keep the keys), hosts, resume rules. Extra bindings are listed commented out. |
 | `apply-settings.sh` | Sets app settings that `init.lua` can't (font, size, themes, color scheme, cursor, option key, copy-on-select) via `rex -C <client> do client.setting.*`. Edit the `SETTINGS` list to add more. |
 
 ## Apply
